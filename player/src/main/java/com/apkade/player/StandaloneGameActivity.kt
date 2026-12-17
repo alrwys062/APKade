@@ -628,38 +628,22 @@ class StandaloneGameActivity : ComponentActivity(), TouchInputListener {
     ) {
         val rv = retroView ?: return
         val cfg = config
-        if (useAnalogStick && cfg?.usesAnalogPrimary == true) {
-            if (lastTouchUp) { rv.sendKeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_UP); lastTouchUp = false }
-            if (lastTouchDown) { rv.sendKeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_DOWN); lastTouchDown = false }
-            if (lastTouchLeft) { rv.sendKeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_LEFT); lastTouchLeft = false }
-            if (lastTouchRight) { rv.sendKeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_RIGHT); lastTouchRight = false }
+        val analog = useAnalogStick && cfg?.usesAnalogPrimary == true
+        if (analog) {
             val active = xAxis != 0f || yAxis != 0f
             if (active || lastAnalogActive) {
                 rv.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, xAxis, yAxis)
                 lastAnalogActive = active
             }
-            return
-        }
-        if (lastAnalogActive) {
+        } else if (lastAnalogActive) {
             rv.sendMotionEvent(GLRetroView.MOTION_SOURCE_ANALOG_LEFT, 0f, 0f)
             lastAnalogActive = false
         }
-        if (up != lastTouchUp) {
-            rv.sendKeyEvent(if (up) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_UP)
-            lastTouchUp = up
-        }
-        if (down != lastTouchDown) {
-            rv.sendKeyEvent(if (down) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_DOWN)
-            lastTouchDown = down
-        }
-        if (left != lastTouchLeft) {
-            rv.sendKeyEvent(if (left) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_LEFT)
-            lastTouchLeft = left
-        }
-        if (right != lastTouchRight) {
-            rv.sendKeyEvent(if (right) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP, KeyEvent.KEYCODE_DPAD_RIGHT)
-            lastTouchRight = right
-        }
+        // PS1 games often read only the digital pad, so the stick drives it too.
+        val digital = !analog || cfg?.coreId == "pcsx_rearmed"
+        val hatX = if (!digital) 0f else if (left) -1f else if (right) 1f else 0f
+        val hatY = if (!digital) 0f else if (up) -1f else if (down) 1f else 0f
+        rv.sendMotionEvent(GLRetroView.MOTION_SOURCE_DPAD, hatX, hatY)
     }
 
     override fun onRightStickChanged(xAxis: Float, yAxis: Float) {
