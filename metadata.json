@@ -1,0 +1,6 @@
+{
+  "name": "APKade",
+  "description": "Convert user-owned retro game ROMs and homebrew into standalone Android APKs with embedded libretro cores.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
